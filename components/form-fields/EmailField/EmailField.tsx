@@ -17,7 +17,7 @@ export const EmailField = ({ name }: EmailFieldProps) => {
         <View>
           <EmailInput onBlur={onBlur} onChangeText={onChange} value={value} />
           {fieldState.error?.message !== undefined && (
-            <Typography name="body-m" color="black">
+            <Typography name="body-m" color="textPrimary">
               {fieldState.error.message}
             </Typography>
           )}

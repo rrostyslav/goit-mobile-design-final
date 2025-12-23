@@ -1,7 +1,6 @@
 import { BaseInput, BaseInputProps } from "@/components/common/BaseInput"
 import { useState } from "react"
-import { colors } from "@/design-system/colors"
-import { TouchableOpacity, View } from "react-native"
+import { TouchableOpacity } from "react-native"
 import EyeInvisible from "@/assets/icons/eye-invisible.svg"
 import EyeVisible from "@/assets/icons/eye-visible.svg"
 

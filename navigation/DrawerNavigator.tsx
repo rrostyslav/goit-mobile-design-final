@@ -1,31 +1,33 @@
 import { View, StyleSheet } from "react-native"
 import { createDrawerNavigator } from "@react-navigation/drawer"
 import { Typography } from "@/components/common/Typography"
-import { colors } from "@/design-system/colors"
 import { ChatsStackNavigator } from "@/navigation/ChatsStackNavigator"
 import type { DrawerParamList } from "@/types/navigation"
+import { useTheme } from "@/design-system/theme"
 
 const Drawer = createDrawerNavigator<DrawerParamList>()
 
 const PlaceholderScreen = ({ title, subtitle }: { title: string; subtitle: string }) => (
   <View style={styles.placeholderContainer}>
-    <Typography name="h1" color="black">
+    <Typography name="h1" color="textPrimary">
       {title}
     </Typography>
-    <Typography name="body-s" color="gray">
+    <Typography name="body-s" color="textMuted">
       {subtitle}
     </Typography>
   </View>
 )
 
 export const DrawerNavigator = () => {
+  const { colors } = useTheme()
+
   return (
     <Drawer.Navigator
       screenOptions={{
         headerShown: false,
-        drawerActiveTintColor: colors.highlight,
-        drawerInactiveTintColor: colors.gray,
-        drawerStyle: { backgroundColor: colors.neutral },
+        drawerActiveTintColor: colors.accent,
+        drawerInactiveTintColor: colors.textMuted,
+        drawerStyle: { backgroundColor: colors.surface },
         swipeEnabled: true,
       }}
     >

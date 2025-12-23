@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-native"
 import { View } from "react-native"
 import { Typography } from "./Typography"
 import { fontStyles } from "@/design-system/typography"
-import { colors } from "@/design-system/colors"
+import { colorNames } from "@/design-system/colors"
 
 const meta = {
   title: "Typography",
@@ -19,7 +19,7 @@ const meta = {
       control: {
         type: "select",
       },
-      options: Object.keys(colors),
+      options: colorNames,
     },
   },
   decorators: [
@@ -39,6 +39,6 @@ export const Basic: Story = {
   args: {
     name: "h1",
     children: "The quick brown fox jumps over the lazy dog",
-    color: "highlight",
+    color: "accent",
   },
 }

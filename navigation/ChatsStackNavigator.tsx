@@ -1,27 +1,29 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { ChatScreen } from "@/components/screens/ChatScreen"
 import { ChatsListScreen } from "@/components/screens/ChatsListScreen"
-import { colors } from "@/design-system/colors"
 import { Typography } from "@/components/common/Typography"
 import type { ChatListItem } from "@/components/screens/ChatsListScreen/ChatList"
 import type { ChatsStackParamList } from "@/types/navigation"
+import { useTheme } from "@/design-system/theme"
 
 const ChatsStack = createNativeStackNavigator<ChatsStackParamList>()
 
 const HeaderTitle = ({ title }: { title: string }) => (
-  <Typography name="h4" color="black">
+  <Typography name="h4" color="textPrimary">
     {title}
   </Typography>
 )
 
 export const ChatsStackNavigator = () => {
+  const { colors } = useTheme()
+
   return (
     <ChatsStack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: colors.neutral },
-        headerTintColor: colors.black,
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.textPrimary,
         headerShadowVisible: true,
-        headerTitleAlign: "center",
+        headerTitleAlign: "left",
       }}
     >
       <ChatsStack.Screen

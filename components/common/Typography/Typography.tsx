@@ -1,6 +1,7 @@
 import { Text, TextProps } from "react-native"
 import { baseFontStyles, fontStyles, TypographyName } from "@/design-system/typography"
-import { ColorName, colors } from "@/design-system/colors"
+import { ColorName } from "@/design-system/colors"
+import { useTheme } from "@/design-system/theme"
 import { StyleSheet } from "react-native"
 
 type TypographyProps = {
@@ -10,15 +11,16 @@ type TypographyProps = {
   children: string | number
 } & TextProps
 
-export const Typography = ({ name, color, children, customColor, ...rest }: TypographyProps) => (
-  <Text
-    style={StyleSheet.flatten([
-      baseFontStyles.base,
-      fontStyles[name],
-      { color: color ? colors[color] : customColor ? customColor : "black" },
-    ])}
-    {...rest}
-  >
-    {children}
-  </Text>
-)
+export const Typography = ({ name, color, children, customColor, ...rest }: TypographyProps) => {
+  const { colors } = useTheme()
+  const resolvedColor = color ? colors[color] : customColor ? customColor : colors.textPrimary
+
+  return (
+    <Text
+      style={StyleSheet.flatten([baseFontStyles.base, fontStyles[name], { color: resolvedColor }])}
+      {...rest}
+    >
+      {children}
+    </Text>
+  )
+}

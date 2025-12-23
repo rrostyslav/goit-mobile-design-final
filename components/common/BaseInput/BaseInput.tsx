@@ -1,15 +1,24 @@
 import { TextInput, StyleSheet, TextInputProps, View, BlurEvent, FocusEvent } from "react-native"
-import { colors } from "@/design-system/colors"
 import { fontStyles } from "@/design-system/typography"
-import { ReactNode, useState } from "react"
+import { ReactNode, useMemo, useState } from "react"
+import { useTheme } from "@/design-system/theme"
 
 export type BaseInputProps = Omit<TextInputProps, "style"> & {
   leftAdornment?: ReactNode
   rightAdornment?: ReactNode
 }
 // "onFocus" | "onBlur" |
-export const BaseInput = ({ leftAdornment, rightAdornment, onFocus, onBlur, ...rest }: BaseInputProps) => {
+export const BaseInput = ({
+  leftAdornment,
+  rightAdornment,
+  onFocus,
+  onBlur,
+  placeholderTextColor,
+  ...rest
+}: BaseInputProps) => {
   const [isFocused, setIsFocused] = useState(false)
+  const { colors } = useTheme()
+  const styles = useMemo(() => createStyles(colors), [colors])
 
   const handleFocus = (e: FocusEvent) => {
     setIsFocused(true)
@@ -31,9 +40,7 @@ export const BaseInput = ({ leftAdornment, rightAdornment, onFocus, onBlur, ...r
     <View
       style={StyleSheet.flatten([
         styles.container,
-        {
-          borderColor: isFocused ? colors.highlight : colors.neutralDarkest,
-        },
+        { borderColor: isFocused ? colors.accent : colors.borderStrong },
       ])}
       onFocus={handleFocus}
       onBlur={handleBlur}
@@ -41,6 +48,7 @@ export const BaseInput = ({ leftAdornment, rightAdornment, onFocus, onBlur, ...r
       {leftAdornment ? <View style={styles.adornment}>{leftAdornment}</View> : null}
       <TextInput
         {...rest}
+        placeholderTextColor={placeholderTextColor ?? colors.textPlaceholder}
         style={{
           flex: 1,
           paddingHorizontal: 0,
@@ -48,6 +56,7 @@ export const BaseInput = ({ leftAdornment, rightAdornment, onFocus, onBlur, ...r
           textAlign: "left",
           textAlignVertical: "center",
           outline: "none",
+          color: colors.textPrimary,
           ...fontStyles["body-m"],
         }}
       />
@@ -56,15 +65,16 @@ export const BaseInput = ({ leftAdornment, rightAdornment, onFocus, onBlur, ...r
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    borderColor: colors.neutralDarkest,
-    borderWidth: 1,
-    borderRadius: 12,
-    height: 48,
-  },
-  adornment: { justifyContent: "center" },
-})
+const createStyles = (colors: { borderStrong: string }) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: "row",
+      justifyContent: "center",
+      paddingHorizontal: 16,
+      borderColor: colors.borderStrong,
+      borderWidth: 1,
+      borderRadius: 12,
+      height: 48,
+    },
+    adornment: { justifyContent: "center" },
+  })

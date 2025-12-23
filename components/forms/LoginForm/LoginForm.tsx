@@ -37,7 +37,7 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
   return (
     <FormProvider {...form}>
       <View style={styles.loginSection}>
-        <Typography name="h1" color="black">
+        <Typography name="h1" color="textPrimary">
           Welcome to Chat App!
         </Typography>
         <View style={styles.formContainer}>
@@ -45,7 +45,7 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
             <EmailField name="email" />
             <PasswordField name="password" />
             <Link href="/">
-              <Typography name="action-m" color="highlight">
+              <Typography name="action-m" color="accent">
                 Forgot password?
               </Typography>
             </Link>
@@ -59,11 +59,11 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
               Login
             </Button>
             <Text>
-              <Typography name="body-s" color="gray">
+              <Typography name="body-s" color="textMuted">
                 Not a member?
               </Typography>{" "}
               <Link href="/">
-                <Typography name="action-m" color="highlight">
+                <Typography name="action-m" color="accent">
                   Register now
                 </Typography>
               </Link>

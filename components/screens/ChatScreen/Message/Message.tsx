@@ -1,7 +1,7 @@
 import { View } from "react-native"
 import { memo } from "react"
 import { Typography } from "@/components/common/Typography"
-import { colors } from "@/design-system/colors"
+import { useTheme } from "@/design-system/theme"
 
 export type ChatMessage = {
   id: string
@@ -16,6 +16,8 @@ type MessageProps = {
 }
 
 export const Message = memo(({ message, maxWidth }: MessageProps) => {
+  const { colors } = useTheme()
+
   return (
     <View
       style={{
@@ -33,14 +35,14 @@ export const Message = memo(({ message, maxWidth }: MessageProps) => {
             maxWidth,
           },
           {
-            backgroundColor: message.isOwn ? colors.highlight : colors.surface,
+            backgroundColor: message.isOwn ? colors.accent : colors.surface,
           },
         ]}
       >
-        <Typography name="h5" customColor={message.isOwn ? colors.highlightSoft : colors.textMuted}>
+        <Typography name="h5" customColor={message.isOwn ? colors.accentSoft : colors.textMuted}>
           {message.name}
         </Typography>
-        <Typography name="body-m" color={message.isOwn ? "neutral" : "black"}>
+        <Typography name="body-m" color={message.isOwn ? "textInverse" : "textPrimary"}>
           {message.message}
         </Typography>
       </View>

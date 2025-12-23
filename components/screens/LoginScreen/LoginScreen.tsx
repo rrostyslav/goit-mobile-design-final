@@ -2,7 +2,8 @@ import { LoginForm } from "@/components/forms/LoginForm"
 import { Image, View, StyleSheet, useWindowDimensions } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Typography } from "@/components/common/Typography"
-import { colors } from "@/design-system/colors"
+import { useMemo } from "react"
+import { useTheme } from "@/design-system/theme"
 
 type LoginScreenProps = {
   onLogin?: () => void
@@ -11,6 +12,8 @@ type LoginScreenProps = {
 export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
   const { width, height } = useWindowDimensions()
   const isLandscape = width > height
+  const { colors } = useTheme()
+  const styles = useMemo(() => createStyles(colors), [colors])
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -25,7 +28,7 @@ export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
             }}
           />
           <View style={styles.sloganContainer}>
-            <Typography name="body-s" color="gray">
+            <Typography name="body-s" color="textMuted">
               Connect faster. Chat smarter.
             </Typography>
           </View>
@@ -35,46 +38,47 @@ export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
   )
 }
 
-export const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  containerLandscape: {
-    flexDirection: "row",
-  },
-  welcomeImage: {
-    height: "52%",
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    overflow: "hidden",
-  },
-  welcomeImageLandscape: {
-    height: "100%",
-    width: "45%",
-  },
-  welcomeImageAsset: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "cover",
-  },
-  formContainer: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  formContainerLandscape: {
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  sloganContainer: {
-    marginTop: "auto",
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-    alignItems: "center",
-  },
-})
+const createStyles = (colors: { background: string; surface: string }) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    containerLandscape: {
+      flexDirection: "row",
+    },
+    welcomeImage: {
+      height: "52%",
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      overflow: "hidden",
+    },
+    welcomeImageLandscape: {
+      height: "100%",
+      width: "45%",
+    },
+    welcomeImageAsset: {
+      width: "100%",
+      height: "100%",
+      resizeMode: "cover",
+    },
+    formContainer: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    formContainerLandscape: {
+      justifyContent: "center",
+      paddingHorizontal: 24,
+    },
+    sloganContainer: {
+      marginTop: "auto",
+      paddingHorizontal: 24,
+      paddingBottom: 24,
+      alignItems: "center",
+    },
+  })

@@ -1,6 +1,6 @@
 import { FlatList, ListRenderItem, StyleSheet } from "react-native"
-import { useCallback } from "react"
-import { colors } from "@/design-system/colors"
+import { useCallback, useMemo } from "react"
+import { useTheme } from "@/design-system/theme"
 import { ChatListRow, ChatListRowProps } from "../ChatListRow"
 
 export type ChatListItem = ChatListRowProps & {
@@ -13,6 +13,9 @@ export type ChatListProps = {
 }
 
 export const ChatList = ({ list, onChatPress }: ChatListProps) => {
+  const { colors } = useTheme()
+  const styles = useMemo(() => createStyles(colors), [colors])
+
   const renderItem: ListRenderItem<ChatListItem> = useCallback(({ item }) => {
     const { id, ...rowProps } = item
     return <ChatListRow {...rowProps} onPress={() => onChatPress?.(item)} />
@@ -29,15 +32,16 @@ export const ChatList = ({ list, onChatPress }: ChatListProps) => {
   )
 }
 
-const styles = StyleSheet.create({
-  list: {
-    flex: 1,
-  },
-  container: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 20,
-    rowGap: 10,
-    backgroundColor: colors.background,
-  },
-})
+const createStyles = (colors: { background: string }) =>
+  StyleSheet.create({
+    list: {
+      flex: 1,
+    },
+    container: {
+      paddingHorizontal: 16,
+      paddingTop: 4,
+      paddingBottom: 20,
+      rowGap: 10,
+      backgroundColor: colors.background,
+    },
+  })

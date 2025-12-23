@@ -4,8 +4,9 @@ import { MessagesList } from "./MessagesList"
 import { Typography } from "@/components/common/Typography"
 import type { ChatsStackParamList } from "@/types/navigation"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
-import { colors } from "@/design-system/colors"
 import { useChatLayout, useChatScreenState } from "./hooks"
+import { useMemo } from "react"
+import { useTheme } from "@/design-system/theme"
 
 type ChatScreenProps = Partial<NativeStackScreenProps<ChatsStackParamList, "Chat">>
 
@@ -21,6 +22,8 @@ export const ChatScreen = ({ route }: ChatScreenProps) => {
   } = useChatLayout()
   const { messages, showMissing, missingText, showLoading, loadingText, showError, errorText, shouldShowMessages } =
     useChatScreenState(chatId)
+  const { colors } = useTheme()
+  const styles = useMemo(() => createStyles(colors), [colors])
 
   return (
     <KeyboardAvoidingView
@@ -31,14 +34,14 @@ export const ChatScreen = ({ route }: ChatScreenProps) => {
     >
       {showMissing && (
         <View style={styles.notice}>
-          <Typography name="body-s" color="gray">
+          <Typography name="body-s" color="textMuted">
             {missingText}
           </Typography>
         </View>
       )}
       {showLoading && (
         <View style={styles.status}>
-          <ActivityIndicator size="large" color={colors.highlight} />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Typography name="body-s" color="textMuted">
             {loadingText}
           </Typography>
@@ -67,43 +70,50 @@ export const ChatScreen = ({ route }: ChatScreenProps) => {
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  notice: {
-    height: "100%",
-  },
-  status: {
-    height: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    columnGap: 8,
-  },
-  errorWrapper: {
-    flex: 1,
-    marginHorizontal: 16,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  errorCard: {
-    width: "100%",
-    minHeight: 56,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.dangerBorder,
-    backgroundColor: colors.dangerSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  formContainer: {
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-})
+const createStyles = (colors: {
+  background: string
+  border: string
+  dangerBorder: string
+  dangerSoft: string
+  surface: string
+}) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    notice: {
+      height: "100%",
+    },
+    status: {
+      height: "100%",
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      columnGap: 8,
+    },
+    errorWrapper: {
+      flex: 1,
+      marginHorizontal: 16,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    errorCard: {
+      width: "100%",
+      minHeight: 56,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.dangerBorder,
+      backgroundColor: colors.dangerSoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    formContainer: {
+      paddingTop: 6,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+  })

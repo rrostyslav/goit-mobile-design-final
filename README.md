@@ -1,4 +1,9 @@
-# GoIT Mobile Design 8
+# GoIT Mobile Design 9
+
+## Homework 9
+
+- Designed a dark theme with a theme switcher using React context.
+- Refactored API requests to Redux Toolkit.
 
 ## Scripts
 
@@ -27,27 +32,23 @@ npm run android
 
 <table>
   <tr>
-    <th align="center">Login Screen</th>
+    <th align="center">Light Theme</th>
+    <th align="center">Dark Theme</th>
   </tr>
   <tr>
     <td align="center"><img src="docs/LoginScreen.png" alt="Login Screen" /></td>
-  </tr>
-  <tr>
-    <th align="center">Drawer</th>
+    <td align="center"><img src="docs/dark-theme/theme-toggle.png" alt="Theme Toggle (Dark)" /></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/Drawer.png" alt="Drawer" /></td>
-  </tr>
-  <tr>
-    <th align="center">Chats List</th>
+    <td align="center"><img src="docs/dark-theme/chat-list.png" alt="Chat List (Dark)" /></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/ChatsList.png" alt="Chats List" /></td>
-  </tr>
-  <tr>
-    <th align="center">Chat</th>
+    <td align="center"><img src="docs/dark-theme/chat.png" alt="Chat (Dark)" /></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/Chat.png" alt="Chat" /></td>
+    <td align="center"></td>
   </tr>
 </table>

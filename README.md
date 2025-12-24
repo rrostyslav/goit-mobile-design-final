@@ -5,6 +5,10 @@
 - Designed a dark theme with a theme switcher using React context.
 - Refactored API requests to Redux Toolkit.
 
+## Docs
+
+- Dependencies notes: [`DEPENDENCIES.md`](DEPENDENCIES.md).
+
 ## Scripts
 
 ```sh

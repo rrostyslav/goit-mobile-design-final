@@ -1,6 +1,8 @@
 import { getApp, getApps, initializeApp } from "firebase/app"
 import { getDatabase } from "firebase/database"
-import { getAuth, getReactNativePersistence, initializeAuth } from "firebase/auth"
+import { getFirestore } from "firebase/firestore"
+// @ts-ignore firebase/auth typings miss getReactNativePersistence in RN
+import { getAuth, initializeAuth, getReactNativePersistence } from "firebase/auth"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
 const firebaseConfig = {
@@ -17,7 +19,9 @@ const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
 
 export const firebaseApp = app
 export const database = getDatabase(app)
-let authInstance = getAuth(app)
+export const firestore = getFirestore(app)
+
+let authInstance: ReturnType<typeof getAuth>
 
 try {
   authInstance = initializeAuth(app, {

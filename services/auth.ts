@@ -1,7 +1,7 @@
 import { FirebaseError } from "firebase/app"
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth"
-import { ref, serverTimestamp, set } from "firebase/database"
-import { auth, database } from "@/services/firebase"
+import { doc, serverTimestamp, setDoc } from "firebase/firestore"
+import { auth, firestore } from "@/services/firebase"
 
 type RegisterPayload = {
   email: string
@@ -18,7 +18,7 @@ export const registerWithEmail = async ({ email, password, displayName }: Regist
     await updateProfile(credential.user, { displayName })
   }
 
-  await set(ref(database, `users/${credential.user.uid}`), {
+  await setDoc(doc(firestore, "users", credential.user.uid), {
     uid: credential.user.uid,
     email,
     displayName,

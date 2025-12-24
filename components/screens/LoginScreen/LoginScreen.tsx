@@ -1,8 +1,17 @@
 import { LoginForm } from "@/components/forms/LoginForm"
-import { Image, View, StyleSheet, useWindowDimensions } from "react-native"
+import {
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Typography } from "@/components/common/Typography"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useTheme } from "@/design-system/theme"
 import { getAuthErrorMessage, loginWithEmail } from "@/services/auth"
 
@@ -17,6 +26,21 @@ export const LoginScreen = ({ onRegisterPress }: LoginScreenProps) => {
   const styles = useMemo(() => createStyles(colors), [colors])
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener("keyboardDidShow", () => {
+      setIsKeyboardVisible(true)
+    })
+    const hideSubscription = Keyboard.addListener("keyboardDidHide", () => {
+      setIsKeyboardVisible(false)
+    })
+
+    return () => {
+      showSubscription.remove()
+      hideSubscription.remove()
+    }
+  }, [])
 
   const handleLogin = async ({ email, password }: { email: string; password: string }) => {
     setErrorMessage(null)
@@ -33,24 +57,49 @@ export const LoginScreen = ({ onRegisterPress }: LoginScreenProps) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={[styles.container, isLandscape && styles.containerLandscape]}>
-        <View style={[styles.welcomeImage, isLandscape && styles.welcomeImageLandscape]}>
-          <Image source={require("../../../assets/welcome.png")} style={styles.welcomeImageAsset} />
-        </View>
-        <View style={[styles.formContainer, isLandscape && styles.formContainerLandscape]}>
-          <LoginForm
-            onLogin={handleLogin}
-            onRegisterPress={onRegisterPress}
-            isSubmitting={isSubmitting}
-            errorMessage={errorMessage}
-          />
-          <View style={styles.sloganContainer}>
-            <Typography name="body-s" color="textMuted">
-              Connect faster. Chat smarter.
-            </Typography>
+      <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={[styles.content, isLandscape && styles.containerLandscape]}>
+            <View
+              style={[
+                styles.welcomeImage,
+                isLandscape && styles.welcomeImageLandscape,
+                isKeyboardVisible && !isLandscape && styles.welcomeImageKeyboard,
+              ]}
+            >
+              <Image source={require("../../../assets/welcome.png")} style={styles.welcomeImageAsset} />
+            </View>
+            <View
+              style={[
+                styles.formContainer,
+                isLandscape && styles.formContainerLandscape,
+                isKeyboardVisible && !isLandscape && styles.formContainerKeyboard,
+              ]}
+            >
+              <LoginForm
+                onLogin={handleLogin}
+                onRegisterPress={onRegisterPress}
+                isSubmitting={isSubmitting}
+                errorMessage={errorMessage}
+              />
+              <View
+                style={[
+                  styles.sloganContainer,
+                  isKeyboardVisible && !isLandscape && styles.sloganContainerHidden,
+                ]}
+              >
+                <Typography name="body-s" color="textMuted">
+                  Connect faster. Chat smarter.
+                </Typography>
+              </View>
+            </View>
           </View>
-        </View>
-      </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
@@ -62,6 +111,13 @@ const createStyles = (colors: { background: string; surface: string }) =>
       backgroundColor: colors.background,
     },
     container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      flexGrow: 1,
+    },
+    content: {
       flex: 1,
       backgroundColor: colors.background,
     },
@@ -79,6 +135,9 @@ const createStyles = (colors: { background: string; surface: string }) =>
       height: "100%",
       width: "45%",
     },
+    welcomeImageKeyboard: {
+      height: 0,
+    },
     welcomeImageAsset: {
       width: "100%",
       height: "100%",
@@ -92,10 +151,17 @@ const createStyles = (colors: { background: string; surface: string }) =>
       justifyContent: "center",
       paddingHorizontal: 24,
     },
+    formContainerKeyboard: {
+      justifyContent: "center",
+      paddingVertical: 16,
+    },
     sloganContainer: {
       marginTop: "auto",
       paddingHorizontal: 24,
       paddingBottom: 24,
       alignItems: "center",
+    },
+    sloganContainerHidden: {
+      display: "none",
     },
   })

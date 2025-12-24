@@ -1,24 +1,46 @@
 import { StyleSheet, TouchableOpacity, View, Image } from "react-native"
-import { memo, useMemo } from "react"
+import { memo, useCallback, useMemo } from "react"
 import { useTheme } from "@/design-system/theme"
 import { Typography } from "@/components/common/Typography"
 
-export type ChatListRowProps = {
+const placeholderAvatar = require("../../../../assets/user-image-placeholder.png")
+
+export type ChatListRowData = {
+  id: string
   username: string
   userImageUrl?: string
   lastMessage: string
   unreadCount?: number
-  onPress?: () => void
+}
+
+export type ChatListRowProps = ChatListRowData & {
+  onPress?: (chat: ChatListRowData) => void
 }
 
 export const ChatListRow = memo(
-  ({ username, userImageUrl, lastMessage, unreadCount = 0, onPress }: ChatListRowProps) => {
+  ({ id, username, userImageUrl, lastMessage, unreadCount = 0, onPress }: ChatListRowProps) => {
     const { colors } = useTheme()
     const styles = useMemo(() => createStyles(colors), [colors])
+    const avatarSource = useMemo(
+      () => (userImageUrl ? { uri: userImageUrl } : placeholderAvatar),
+      [userImageUrl]
+    )
+    const chatPayload = useMemo(
+      () => ({ id, username, userImageUrl, lastMessage, unreadCount }),
+      [id, username, userImageUrl, lastMessage, unreadCount]
+    )
+    const unreadLabel = useMemo(() => (unreadCount ? String(unreadCount) : ""), [unreadCount])
+    const handlePress = useCallback(() => {
+      onPress?.(chatPayload)
+    }, [chatPayload, onPress])
+
+    // if (__DEV__) {
+    //   console.log(`[ChatListRow] render ${id}`)
+    // }
 
     return (
-      <TouchableOpacity style={styles.container} onPress={onPress}>
-        <Image source={require("../../../../assets/user-image-placeholder.png")} style={styles.avatar} />
+      <TouchableOpacity style={styles.container} onPress={handlePress}>
+        <Image source={avatarSource} style={styles.avatar} />
         <View style={styles.body}>
           <Typography name="h5" color="textPrimary">
             {username}
@@ -28,10 +50,10 @@ export const ChatListRow = memo(
           </Typography>
         </View>
         <View>
-          {Boolean(unreadCount) && (
+          {Boolean(unreadLabel) && (
             <View style={styles.unreadCounter}>
               <Typography name="caption-m" color="textInverse">
-                {unreadCount}
+                {unreadLabel}
               </Typography>
             </View>
           )}

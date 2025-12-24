@@ -1,10 +1,13 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
+import { useNavigation } from "@react-navigation/native"
 import { ChatScreen } from "@/components/screens/ChatScreen"
 import { ChatsListScreen } from "@/components/screens/ChatsListScreen"
 import { Typography } from "@/components/common/Typography"
 import type { ChatListItem } from "@/components/screens/ChatsListScreen/ChatList"
 import type { ChatsStackParamList } from "@/types/navigation"
 import { useTheme } from "@/design-system/theme"
+import { useCallback } from "react"
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 const ChatsStack = createNativeStackNavigator<ChatsStackParamList>()
 
@@ -13,6 +16,19 @@ const HeaderTitle = ({ title }: { title: string }) => (
     {title}
   </Typography>
 )
+
+const ChatsListScreenWithNavigation = () => {
+  const navigation = useNavigation<NativeStackNavigationProp<ChatsStackParamList>>()
+
+  const handleChatPress = useCallback(
+    (chat: ChatListItem) => {
+      navigation.navigate("Chat", { chatId: chat.id, username: chat.username })
+    },
+    [navigation]
+  )
+
+  return <ChatsListScreen onChatPress={handleChatPress} />
+}
 
 export const ChatsStackNavigator = () => {
   const { colors } = useTheme()
@@ -28,18 +44,11 @@ export const ChatsStackNavigator = () => {
     >
       <ChatsStack.Screen
         name="ChatsList"
+        component={ChatsListScreenWithNavigation}
         options={{
           headerTitle: () => <HeaderTitle title="Chats" />,
         }}
-      >
-        {({ navigation }) => (
-          <ChatsListScreen
-            onChatPress={(chat: ChatListItem) => {
-              navigation.navigate("Chat", { chatId: chat.id, username: chat.username })
-            }}
-          />
-        )}
-      </ChatsStack.Screen>
+      />
       <ChatsStack.Screen
         name="Chat"
         component={ChatScreen}

@@ -6,6 +6,7 @@ const meta = {
   title: "ChatListRow",
   component: ChatListRow,
   args: {
+    id: "chat-1",
     username: "Jane Cooper",
     lastMessage: "Hey! Are we still on for tomorrow?",
     unreadCount: 2,

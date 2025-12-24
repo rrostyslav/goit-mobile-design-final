@@ -1,10 +1,9 @@
-import { Pressable, StyleSheet, View } from "react-native"
+import { Pressable, StyleSheet, View, useColorScheme } from "react-native"
 import { useMemo } from "react"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Typography } from "@/components/common/Typography"
 import { ThemePreference, useTheme } from "@/design-system/theme"
-
-const preferenceOrder: ThemePreference[] = ["system", "light", "dark"]
+import type { ThemeMode } from "@/design-system/colors"
 
 const preferenceLabels: Record<ThemePreference, string> = {
   system: "Auto",
@@ -12,14 +11,22 @@ const preferenceLabels: Record<ThemePreference, string> = {
   dark: "Dark",
 }
 
-const getNextPreference = (current: ThemePreference) => {
-  const currentIndex = preferenceOrder.indexOf(current)
-  const nextIndex = (currentIndex + 1) % preferenceOrder.length
-  return preferenceOrder[nextIndex]
+const getNextPreference = (current: ThemePreference, systemMode: ThemeMode) => {
+  if (current === "system") {
+    return systemMode === "dark" ? "light" : "dark"
+  }
+
+  if (current === "light") {
+    return systemMode === "dark" ? "dark" : "system"
+  }
+
+  return systemMode === "dark" ? "system" : "light"
 }
 
 export const ThemeToggle = () => {
   const { colors, preference, setPreference } = useTheme()
+  const systemScheme = useColorScheme()
+  const systemMode: ThemeMode = systemScheme === "dark" ? "dark" : "light"
   const insets = useSafeAreaInsets()
   const styles = useMemo(() => createStyles(colors, insets.top), [colors, insets.top])
   const label = `Theme: ${preferenceLabels[preference]}`
@@ -30,7 +37,7 @@ export const ThemeToggle = () => {
         accessibilityRole="button"
         accessibilityLabel={label}
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        onPress={() => setPreference(getNextPreference(preference))}
+        onPress={() => setPreference(getNextPreference(preference, systemMode))}
       >
         <View style={styles.indicator} />
         <Typography name="caption-m" color="textPrimary">

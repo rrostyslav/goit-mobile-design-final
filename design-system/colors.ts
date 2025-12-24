@@ -1,7 +1,7 @@
 export const lightColors = {
   accent: "#006FFD",
   accentSoft: "#CBE3FF",
-  background: "#F7F8FA",
+  background: "#E0E0E0",
   surface: "#FFFFFF",
   surfaceMuted: "#F6F7F9",
   border: "#E6E8EC",
@@ -23,7 +23,7 @@ export type ThemeMode = "light" | "dark"
 export const darkColors: ThemeColors = {
   accent: "#4B8BFF",
   accentSoft: "#1B3A6B",
-  background: "#0E1116",
+  background: "#00001c",
   surface: "#161A22",
   surfaceMuted: "#1C212C",
   border: "#2A303B",

@@ -2,18 +2,34 @@ import { LoginForm } from "@/components/forms/LoginForm"
 import { Image, View, StyleSheet, useWindowDimensions } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Typography } from "@/components/common/Typography"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useTheme } from "@/design-system/theme"
+import { getAuthErrorMessage, loginWithEmail } from "@/services/auth"
 
 type LoginScreenProps = {
-  onLogin?: () => void
+  onRegisterPress?: () => void
 }
 
-export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
+export const LoginScreen = ({ onRegisterPress }: LoginScreenProps) => {
   const { width, height } = useWindowDimensions()
   const isLandscape = width > height
   const { colors } = useTheme()
   const styles = useMemo(() => createStyles(colors), [colors])
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleLogin = async ({ email, password }: { email: string; password: string }) => {
+    setErrorMessage(null)
+    setIsSubmitting(true)
+
+    try {
+      await loginWithEmail(email, password)
+    } catch (error) {
+      setErrorMessage(getAuthErrorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -23,9 +39,10 @@ export const LoginScreen = ({ onLogin }: LoginScreenProps) => {
         </View>
         <View style={[styles.formContainer, isLandscape && styles.formContainerLandscape]}>
           <LoginForm
-            onLogin={() => {
-              onLogin?.()
-            }}
+            onLogin={handleLogin}
+            onRegisterPress={onRegisterPress}
+            isSubmitting={isSubmitting}
+            errorMessage={errorMessage}
           />
           <View style={styles.sloganContainer}>
             <Typography name="body-s" color="textMuted">

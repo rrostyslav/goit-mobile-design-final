@@ -3,7 +3,6 @@ import { EmailField } from "@/components/form-fields/EmailField"
 import { PasswordField } from "@/components/form-fields/PasswordField"
 import { Button } from "@/components/common/Button"
 import { Typography } from "@/components/common/Typography"
-import { Link } from "expo-router"
 import { FormProvider, useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
@@ -15,6 +14,9 @@ type LoginFormState = {
 
 type LoginFormProps = {
   onLogin?: (data: LoginFormState) => void
+  onRegisterPress?: () => void
+  isSubmitting?: boolean
+  errorMessage?: string | null
 }
 
 const LoginFormSchema = yup.object().shape({
@@ -25,13 +27,13 @@ const LoginFormSchema = yup.object().shape({
   password: yup.string().required("Please write your password"),
 })
 
-export const LoginForm = ({ onLogin }: LoginFormProps) => {
+export const LoginForm = ({ onLogin, onRegisterPress, isSubmitting, errorMessage }: LoginFormProps) => {
   const form = useForm<LoginFormState>({
     defaultValues: {
       email: "",
       password: "",
     },
-    // resolver: yupResolver(LoginFormSchema),
+    resolver: yupResolver(LoginFormSchema),
   })
 
   return (
@@ -44,29 +46,31 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
           <View style={styles.inputContainer}>
             <EmailField name="email" />
             <PasswordField name="password" />
-            <Link href="/">
-              <Typography name="action-m" color="accent">
-                Forgot password?
-              </Typography>
-            </Link>
+            <Typography name="action-m" color="accent">
+              Forgot password?
+            </Typography>
           </View>
+          {errorMessage ? (
+            <Typography name="body-s" color="danger">
+              {errorMessage}
+            </Typography>
+          ) : null}
           <View style={{ alignItems: "center", rowGap: 16 }}>
             <Button
+              disabled={isSubmitting}
               onPress={form.handleSubmit((data) => {
                 onLogin?.(data)
               })}
             >
-              Login
+              {isSubmitting ? "Logging in..." : "Login"}
             </Button>
             <Text>
               <Typography name="body-s" color="textMuted">
                 Not a member?
               </Typography>{" "}
-              <Link href="/">
-                <Typography name="action-m" color="accent">
-                  Register now
-                </Typography>
-              </Link>
+              <Typography name="action-m" color="accent" onPress={onRegisterPress}>
+                Register now
+              </Typography>
             </Text>
           </View>
         </View>

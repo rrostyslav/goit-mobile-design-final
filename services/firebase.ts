@@ -1,4 +1,7 @@
-import { getApps, initializeApp } from "firebase/app"
+import { getApp, getApps, initializeApp } from "firebase/app"
+import { getDatabase } from "firebase/database"
+import { getAuth, getReactNativePersistence, initializeAuth } from "firebase/auth"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -10,5 +13,18 @@ const firebaseConfig = {
   databaseURL: process.env.EXPO_PUBLIC_FIREBASE_DATABASE_URL,
 }
 
-export const firebaseApp =
-  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0]
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
+
+export const firebaseApp = app
+export const database = getDatabase(app)
+let authInstance = getAuth(app)
+
+try {
+  authInstance = initializeAuth(app, {
+    persistence: getReactNativePersistence(AsyncStorage),
+  })
+} catch {
+  authInstance = getAuth(app)
+}
+
+export const auth = authInstance

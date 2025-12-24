@@ -1,5 +1,13 @@
-import { useEffect, useState } from "react"
-import { fetchMessages } from "@/services/chatApi"
+import { useEffect } from "react"
+import {
+  clearChatMessages,
+  loadChatMessages,
+  selectChatMessages,
+  selectChatMessagesChatId,
+  selectChatMessagesError,
+  selectChatMessagesStatus,
+} from "@/store/chatMessagesSlice"
+import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import type { ChatMessage } from "../Message"
 
 type UseChatMessagesResult = {
@@ -9,50 +17,22 @@ type UseChatMessagesResult = {
 }
 
 export const useChatMessages = (chatId?: string): UseChatMessagesResult => {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const dispatch = useAppDispatch()
+  const messages = useAppSelector(selectChatMessages)
+  const status = useAppSelector(selectChatMessagesStatus)
+  const error = useAppSelector(selectChatMessagesError)
+  const currentChatId = useAppSelector(selectChatMessagesChatId)
 
   useEffect(() => {
     if (!chatId) {
-      setMessages([])
-      setIsLoading(false)
-      setError(null)
+      dispatch(clearChatMessages())
       return
     }
 
-    let isActive = true
-
-    const loadMessages = async () => {
-      setIsLoading(true)
-      setError(null)
-      try {
-        const data = await fetchMessages()
-        if (!isActive) return
-        const mapped = data.map((message) => ({
-          id: message.id,
-          name: message.senderName,
-          message: message.text,
-          isOwn: message.isOwn,
-        }))
-        setMessages(mapped)
-      } catch (caught) {
-        if (!isActive) return
-        const message = caught instanceof Error ? caught.message : "Failed to load messages."
-        setError(message)
-      } finally {
-        if (isActive) {
-          setIsLoading(false)
-        }
-      }
+    if (status === "idle" || chatId !== currentChatId) {
+      dispatch(loadChatMessages(chatId))
     }
+  }, [chatId, currentChatId, dispatch, status])
 
-    loadMessages()
-
-    return () => {
-      isActive = false
-    }
-  }, [chatId])
-
-  return { messages, isLoading, error }
+  return { messages, isLoading: status === "loading", error }
 }

@@ -11,6 +11,7 @@ import { ChatsStackNavigator } from "@/navigation/ChatsStackNavigator"
 import type { DrawerParamList } from "@/types/navigation"
 import { useTheme } from "@/design-system/theme"
 import { useCallback } from "react"
+import { ProfileScreen } from "@/components/screens/ProfileScreen"
 import { signOut } from "firebase/auth"
 import { auth } from "@/services/firebase"
 
@@ -67,6 +68,7 @@ export const DrawerNavigator = () => {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
     >
       <Drawer.Screen name="Chats" component={ChatsStackNavigator} options={{ title: "Chats" }} />
+      <Drawer.Screen name="Profile" component={ProfileScreen} options={{ title: "Profile" }} />
       <Drawer.Screen name="Support" options={{ title: "Support" }}>
         {() => <PlaceholderScreen title="Support" subtitle="Extra drawer section placeholder." />}
       </Drawer.Screen>

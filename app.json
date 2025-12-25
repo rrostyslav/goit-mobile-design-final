@@ -10,10 +10,14 @@
   "ios": {
     "supportsTablet": true,
     "infoPlist": {
-      "ITSAppUsesNonExemptEncryption": false
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Allow access to your camera so you can take a profile photo.",
+      "NSPhotoLibraryUsageDescription": "Allow access to your photos so you can choose a profile picture.",
+      "NSPhotoLibraryAddUsageDescription": "Allow saving photos to your library."
     }
   },
   "android": {
+    "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "READ_MEDIA_IMAGES"],
     "adaptiveIcon": {
       "foregroundImage": "./assets/adaptive-icon.png",
       "backgroundColor": "#FFFFFF"

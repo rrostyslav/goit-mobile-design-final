@@ -1,4 +1,4 @@
-import { collection, getDocs, limit, orderBy, query, startAt, endAt } from "firebase/firestore"
+import { collection, documentId, getDocs, limit, orderBy, query, startAt, endAt, where } from "firebase/firestore"
 import { firestore } from "@/services/firebase"
 
 export type UserSearchResult = {
@@ -8,7 +8,14 @@ export type UserSearchResult = {
   photoURL?: string | null
 }
 
+export type UserProfile = {
+  uid: string
+  displayName?: string | null
+  photoURL?: string | null
+}
+
 const MAX_SEARCH_RESULTS = 25
+const PROFILE_BATCH_LIMIT = 10
 
 export const searchUsers = async (searchTerm: string, currentUserId?: string) => {
   const trimmed = searchTerm.trim()
@@ -45,4 +52,33 @@ export const searchUsers = async (searchTerm: string, currentUserId?: string) =>
       }
     })
     .filter((user) => user.uid !== currentUserId)
+}
+
+export const fetchUserProfiles = async (userIds: string[]) => {
+  const uniqueIds = Array.from(new Set(userIds.filter(Boolean)))
+
+  if (uniqueIds.length === 0) {
+    return {}
+  }
+
+  const profiles: Record<string, UserProfile> = {}
+
+  for (let index = 0; index < uniqueIds.length; index += PROFILE_BATCH_LIMIT) {
+    const batch = uniqueIds.slice(index, index + PROFILE_BATCH_LIMIT)
+    const usersRef = collection(firestore, "users")
+    const q = query(usersRef, where(documentId(), "in", batch))
+    const snapshot = await getDocs(q)
+
+    snapshot.forEach((docSnapshot) => {
+      const data = docSnapshot.data() as { displayName?: string | null; photoURL?: string | null }
+      const uid = docSnapshot.id
+      profiles[uid] = {
+        uid,
+        displayName: data.displayName ?? null,
+        photoURL: data.photoURL ?? null,
+      }
+    })
+  }
+
+  return profiles
 }

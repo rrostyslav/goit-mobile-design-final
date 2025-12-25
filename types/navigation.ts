@@ -6,6 +6,7 @@ export type RootStackParamList = {
 
 export type DrawerParamList = {
   Chats: undefined
+  Profile: undefined
   Support: undefined
 }
 

@@ -12,7 +12,8 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import type { ChatListItem } from "../ChatList"
 import { auth } from "@/services/firebase"
 import { subscribeToUserConversations, type UserConversation } from "@/services/chat"
-import { fetchUserProfiles, type UserProfile } from "@/services/users"
+import { clearUserProfileCache, fetchUserProfiles, getCachedUserProfiles } from "@/services/users"
+import { mapConversationsToChatList } from "../utils"
 
 type UseChatsListResult = {
   chatList: ChatListItem[]
@@ -26,28 +27,19 @@ export const useChatsList = (): UseChatsListResult => {
   const status = useAppSelector(selectChatsListStatus)
   const error = useAppSelector(selectChatsListError)
   const userId = auth.currentUser?.uid
-  const profilesRef = useRef<Record<string, UserProfile>>({})
   const latestItemsRef = useRef<UserConversation[]>([])
   const isFetchingRef = useRef(false)
   const pendingIdsRef = useRef<Set<string>>(new Set())
 
   const applyProfiles = useCallback(
     (items: UserConversation[]) => {
-      const mapped: ChatListItem[] = items.map((item) => {
-        const profile = item.peerId ? profilesRef.current[item.peerId] : undefined
-        const lastMessageText = item.lastMessageText?.trim()
-        const senderLabel =
-          item.lastMessageSenderId === userId ? "You" : item.lastMessageSenderName ?? item.peerName
+      if (!userId) {
+        return
+      }
 
-        return {
-          id: item.id,
-          participantId: item.peerId,
-          username: profile?.displayName ?? item.peerName,
-          userImageUrl: profile?.photoURL ?? item.peerAvatarUrl ?? undefined,
-          lastMessage: lastMessageText ? `${senderLabel}: ${lastMessageText}` : "Start the conversation",
-          unreadCount: item.unreadCount ?? 0,
-        }
-      })
+      const peerIds = items.map((item) => item.peerId).filter(Boolean) as string[]
+      const profiles = getCachedUserProfiles(peerIds)
+      const mapped: ChatListItem[] = mapConversationsToChatList(items, userId, profiles)
 
       dispatch(setChatsList(mapped))
       dispatch(setChatsListStatus("succeeded"))
@@ -62,7 +54,14 @@ export const useChatsList = (): UseChatsListResult => {
         return
       }
 
-      peerIds.forEach((id) => pendingIdsRef.current.add(id))
+      const cachedProfiles = getCachedUserProfiles(peerIds)
+      const idsToFetch = peerIds.filter((id) => !cachedProfiles[id])
+
+      if (idsToFetch.length === 0) {
+        return
+      }
+
+      idsToFetch.forEach((id) => pendingIdsRef.current.add(id))
 
       if (isFetchingRef.current) {
         return
@@ -76,8 +75,7 @@ export const useChatsList = (): UseChatsListResult => {
           pendingIdsRef.current.clear()
 
           try {
-            const profiles = await fetchUserProfiles(ids)
-            profilesRef.current = { ...profilesRef.current, ...profiles }
+            await fetchUserProfiles(ids)
             applyProfiles(latestItemsRef.current)
           } catch {
             // Best-effort profile fetch; keep existing list data.
@@ -95,17 +93,17 @@ export const useChatsList = (): UseChatsListResult => {
   useEffect(() => {
     if (!userId) {
       dispatch(clearChatsList())
-      profilesRef.current = {}
       latestItemsRef.current = []
       pendingIdsRef.current.clear()
+      clearUserProfileCache()
       return
     }
 
     dispatch(setChatsListStatus("loading"))
     dispatch(setChatsListError(null))
-    profilesRef.current = {}
     latestItemsRef.current = []
     pendingIdsRef.current.clear()
+    clearUserProfileCache()
 
     const unsubscribe = subscribeToUserConversations(
       userId,

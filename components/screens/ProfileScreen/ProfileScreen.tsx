@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import * as ImagePicker from "expo-image-picker"
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator"
 import { useTheme } from "@/design-system/theme"
@@ -39,8 +39,8 @@ export const ProfileScreen = () => {
   const [pendingAvatarAction, setPendingAvatarAction] = useState<AvatarAction>("keep")
   const [isSheetVisible, setIsSheetVisible] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [isProfileLoaded, setIsProfileLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const lastLoadedUserId = useRef<string | null>(null)
 
   const trimmedName = displayName.trim()
   const hasNameChange = trimmedName !== baselineProfile.displayName
@@ -48,9 +48,29 @@ export const ProfileScreen = () => {
   const canSave = (hasNameChange || hasPhotoChange) && trimmedName.length > 0
 
   useEffect(() => {
-    if (!currentUser?.uid || isProfileLoaded) {
+    if (!currentUser?.uid) {
+      lastLoadedUserId.current = null
+      setBaselineProfile({ displayName: "", photoURL: null })
+      setDisplayName("")
+      setAvatarUri(null)
+      setPendingAvatarDataUrl(null)
+      setPendingAvatarAction("keep")
       return
     }
+
+    if (lastLoadedUserId.current === currentUser.uid) {
+      return
+    }
+
+    lastLoadedUserId.current = currentUser.uid
+    const fallbackName = currentUser.displayName ?? ""
+    const fallbackPhoto = currentUser.photoURL ?? null
+
+    setBaselineProfile({ displayName: fallbackName, photoURL: fallbackPhoto })
+    setDisplayName(fallbackName)
+    setAvatarUri(fallbackPhoto)
+    setPendingAvatarDataUrl(null)
+    setPendingAvatarAction("keep")
 
     let isMounted = true
 
@@ -60,8 +80,8 @@ export const ProfileScreen = () => {
           return
         }
 
-        const nextName = profile.displayName ?? currentUser.displayName ?? ""
-        const nextPhoto = profile.photoURL ?? currentUser.photoURL ?? null
+        const nextName = profile.displayName ?? fallbackName
+        const nextPhoto = profile.photoURL ?? fallbackPhoto
 
         setBaselineProfile({ displayName: nextName, photoURL: nextPhoto })
         setDisplayName(nextName)
@@ -70,16 +90,11 @@ export const ProfileScreen = () => {
         setPendingAvatarAction("keep")
       })
       .catch(() => undefined)
-      .finally(() => {
-        if (isMounted) {
-          setIsProfileLoaded(true)
-        }
-      })
 
     return () => {
       isMounted = false
     }
-  }, [currentUser?.displayName, currentUser?.photoURL, currentUser?.uid, isProfileLoaded])
+  }, [currentUser?.uid])
 
   const resolveImageSize = useCallback(async (uri: string, width?: number, height?: number) => {
     if (width && height) {

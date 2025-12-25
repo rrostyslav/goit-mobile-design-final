@@ -10,12 +10,12 @@ import {
   update,
 } from "firebase/database"
 import { database } from "@/services/firebase"
+import type { RtdbMessageRecord, RtdbUserConversationRecord } from "@/types/firebase"
 
 export type UserConversation = {
   id: string
   peerId: string
   peerName: string
-  peerAvatarUrl?: string | null
   lastMessageText?: string | null
   lastMessageSenderId?: string | null
   lastMessageSenderName?: string | null
@@ -58,7 +58,7 @@ export const subscribeToUserConversations = (
       const items: UserConversation[] = []
 
       snapshot.forEach((childSnapshot) => {
-        const value = childSnapshot.val() as Omit<UserConversation, "id">
+        const value = childSnapshot.val() as RtdbUserConversationRecord
         const id = childSnapshot.key
 
         if (!id || !value?.peerId || !value?.peerName) {
@@ -69,7 +69,6 @@ export const subscribeToUserConversations = (
           id,
           peerId: value.peerId,
           peerName: value.peerName,
-          peerAvatarUrl: value.peerAvatarUrl ?? null,
           lastMessageText: value.lastMessageText ?? null,
           lastMessageSenderId: value.lastMessageSenderId ?? null,
           lastMessageSenderName: value.lastMessageSenderName ?? null,
@@ -105,7 +104,7 @@ export const subscribeToChatMessages = (
       const items: ChatMessageRecord[] = []
 
       snapshot.forEach((childSnapshot) => {
-        const value = childSnapshot.val() as Omit<ChatMessageRecord, "id">
+        const value = childSnapshot.val() as RtdbMessageRecord
         const id = childSnapshot.key
 
         if (!id || !value?.senderId || !value?.text) {
@@ -159,7 +158,6 @@ export const ensureConversationForUser = async ({
   updates[`conversations/${conversationId}/updatedAt`] = now
   updates[`userConversations/${currentUserId}/${conversationId}/peerId`] = peer.uid
   updates[`userConversations/${currentUserId}/${conversationId}/peerName`] = peer.displayName
-  updates[`userConversations/${currentUserId}/${conversationId}/peerAvatarUrl`] = peer.photoURL ?? null
 
   if (!userConversationSnapshot.exists()) {
     updates[`userConversations/${currentUserId}/${conversationId}/updatedAt`] = now
@@ -208,7 +206,6 @@ export const sendMessage = async ({ conversationId, sender, receiver, text }: Se
 
   updates[`userConversations/${sender.uid}/${conversationId}/peerId`] = receiver.uid
   updates[`userConversations/${sender.uid}/${conversationId}/peerName`] = receiver.displayName
-  updates[`userConversations/${sender.uid}/${conversationId}/peerAvatarUrl`] = receiver.photoURL ?? null
   updates[`userConversations/${sender.uid}/${conversationId}/lastMessageText`] = text
   updates[`userConversations/${sender.uid}/${conversationId}/lastMessageSenderId`] = sender.uid
   updates[`userConversations/${sender.uid}/${conversationId}/lastMessageSenderName`] = sender.displayName
@@ -217,7 +214,6 @@ export const sendMessage = async ({ conversationId, sender, receiver, text }: Se
 
   updates[`userConversations/${receiver.uid}/${conversationId}/peerId`] = sender.uid
   updates[`userConversations/${receiver.uid}/${conversationId}/peerName`] = sender.displayName
-  updates[`userConversations/${receiver.uid}/${conversationId}/peerAvatarUrl`] = sender.photoURL ?? null
   updates[`userConversations/${receiver.uid}/${conversationId}/lastMessageText`] = text
   updates[`userConversations/${receiver.uid}/${conversationId}/lastMessageSenderId`] = sender.uid
   updates[`userConversations/${receiver.uid}/${conversationId}/lastMessageSenderName`] = sender.displayName

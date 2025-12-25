@@ -4,8 +4,8 @@
     ".write": false,
     "conversations": {
       "$conversationId": {
-        ".read": "auth != null && (data.child('participants/' + auth.uid).val() === true || root.child('userConversations/' + auth.uid + '/' + $conversationId).exists())",
-        ".write": "auth != null && (data.child('participants/' + auth.uid).val() === true || newData.child('participants/' + auth.uid).val() === true)",
+        ".read": "auth != null && data.child('participants/' + auth.uid).val() === true",
+        ".write": "auth != null && ((data.exists() && data.child('participants/' + auth.uid).val() === true) || (!data.exists() && newData.child('participants/' + auth.uid).val() === true))",
         "participants": {
           "$uid": {
             ".validate": "newData.isBoolean()"
@@ -32,15 +32,12 @@
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
         "$conversationId": {
-          ".write": "auth != null && (auth.uid == $uid || newData.child('peerId').val() == auth.uid)",
+          ".write": "auth != null && (auth.uid == $uid || (root.child('conversations/' + $conversationId + '/participants/' + auth.uid).val() === true && (data.child('peerId').val() == auth.uid || newData.child('peerId').val() == auth.uid)))",
           "peerId": {
             ".validate": "newData.isString()"
           },
           "peerName": {
             ".validate": "newData.isString()"
-          },
-          "peerAvatarUrl": {
-            ".validate": "newData.isString() || newData.val() == null"
           },
           "lastMessageText": {
             ".validate": "newData.isString() || newData.val() == null"
@@ -55,6 +52,8 @@
             ".validate": "newData.isNumber() || newData.child('.sv').val() == 'timestamp' || newData.val() == null"
           },
           "unreadCount": {
+            ".read": "auth != null && (auth.uid == $uid || root.child('userConversations/' + $uid + '/' + $conversationId + '/peerId').val() == auth.uid)",
+            ".write": "auth != null && (auth.uid == $uid || root.child('userConversations/' + $uid + '/' + $conversationId + '/peerId').val() == auth.uid)",
             ".validate": "newData.isNumber() || newData.val() == null"
           },
           "lastReadAt": {
@@ -65,9 +64,9 @@
     },
     "messages": {
       "$conversationId": {
-        ".read": "auth != null && (root.child('conversations/' + $conversationId + '/participants/' + auth.uid).val() === true || root.child('userConversations/' + auth.uid + '/' + $conversationId).exists())",
+        ".read": "auth != null && root.child('conversations/' + $conversationId + '/participants/' + auth.uid).val() === true",
         "$messageId": {
-          ".write": "auth != null && newData.child('senderId').val() === auth.uid",
+          ".write": "auth != null && root.child('conversations/' + $conversationId + '/participants/' + auth.uid).val() === true && newData.child('senderId').val() === auth.uid",
           "senderId": {
             ".validate": "newData.isString()"
           },

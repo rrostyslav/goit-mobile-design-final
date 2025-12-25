@@ -1,5 +1,6 @@
 import { collection, documentId, getDocs, limit, orderBy, query, startAt, endAt, where } from "firebase/firestore"
 import { firestore } from "@/services/firebase"
+import type { FirestoreUserDoc } from "@/types/firebase"
 
 export type UserSearchResult = {
   uid: string
@@ -16,6 +17,7 @@ export type UserProfile = {
 
 const MAX_SEARCH_RESULTS = 25
 const PROFILE_BATCH_LIMIT = 10
+const profileCache = new Map<string, UserProfile>()
 
 export const searchUsers = async (searchTerm: string, currentUserId?: string) => {
   const trimmed = searchTerm.trim()
@@ -37,21 +39,39 @@ export const searchUsers = async (searchTerm: string, currentUserId?: string) =>
 
   return snapshot.docs
     .map((doc) => {
-      const data = doc.data() as {
-        uid?: string
-        displayName?: string
-        email?: string
-        photoURL?: string | null
-      }
+      const data = doc.data() as FirestoreUserDoc
 
       return {
         uid: data.uid ?? doc.id,
         displayName: data.displayName ?? data.email ?? "Unknown",
-        email: data.email,
+        email: data.email ?? undefined,
         photoURL: data.photoURL ?? null,
       }
     })
     .filter((user) => user.uid !== currentUserId)
+}
+
+export const clearUserProfileCache = () => {
+  profileCache.clear()
+}
+
+export const getCachedUserProfiles = (userIds: string[]) => {
+  const cached: Record<string, UserProfile> = {}
+
+  userIds.forEach((id) => {
+    const profile = profileCache.get(id)
+    if (profile) {
+      cached[id] = profile
+    }
+  })
+
+  return cached
+}
+
+const cacheProfiles = (profiles: Record<string, UserProfile>) => {
+  Object.values(profiles).forEach((profile) => {
+    profileCache.set(profile.uid, profile)
+  })
 }
 
 export const fetchUserProfiles = async (userIds: string[]) => {
@@ -61,18 +81,25 @@ export const fetchUserProfiles = async (userIds: string[]) => {
     return {}
   }
 
-  const profiles: Record<string, UserProfile> = {}
+  const cachedProfiles = getCachedUserProfiles(uniqueIds)
+  const idsToFetch = uniqueIds.filter((id) => !cachedProfiles[id])
 
-  for (let index = 0; index < uniqueIds.length; index += PROFILE_BATCH_LIMIT) {
-    const batch = uniqueIds.slice(index, index + PROFILE_BATCH_LIMIT)
+  if (idsToFetch.length === 0) {
+    return cachedProfiles
+  }
+
+  const fetchedProfiles: Record<string, UserProfile> = {}
+
+  for (let index = 0; index < idsToFetch.length; index += PROFILE_BATCH_LIMIT) {
+    const batch = idsToFetch.slice(index, index + PROFILE_BATCH_LIMIT)
     const usersRef = collection(firestore, "users")
     const q = query(usersRef, where(documentId(), "in", batch))
     const snapshot = await getDocs(q)
 
     snapshot.forEach((docSnapshot) => {
-      const data = docSnapshot.data() as { displayName?: string | null; photoURL?: string | null }
+      const data = docSnapshot.data() as FirestoreUserDoc
       const uid = docSnapshot.id
-      profiles[uid] = {
+      fetchedProfiles[uid] = {
         uid,
         displayName: data.displayName ?? null,
         photoURL: data.photoURL ?? null,
@@ -80,5 +107,7 @@ export const fetchUserProfiles = async (userIds: string[]) => {
     })
   }
 
-  return profiles
+  cacheProfiles(fetchedProfiles)
+
+  return { ...cachedProfiles, ...fetchedProfiles }
 }

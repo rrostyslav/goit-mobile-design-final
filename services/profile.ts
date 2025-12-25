@@ -1,6 +1,7 @@
 import { updateProfile } from "firebase/auth"
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore"
 import { auth, firestore } from "@/services/firebase"
+import type { FirestoreUserDoc } from "@/types/firebase"
 
 export type ProfileUpdatePayload = {
   displayName?: string
@@ -66,7 +67,7 @@ export const fetchUserProfile = async (userId: string): Promise<ProfileUpdateRes
     return { displayName: null, photoURL: null }
   }
 
-  const data = snapshot.data() as { displayName?: string | null; photoURL?: string | null }
+  const data = snapshot.data() as FirestoreUserDoc
 
   return {
     displayName: data.displayName ?? null,

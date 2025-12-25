@@ -7,15 +7,6 @@ export type FirestoreUserDoc = {
   updatedAt?: unknown
 }
 
-export type RtdbConversationRecord = {
-  participants?: Record<string, boolean>
-  createdAt?: number | null
-  updatedAt?: number | null
-  lastMessageText?: string | null
-  lastMessageSenderId?: string | null
-  lastMessageSenderName?: string | null
-}
-
 export type RtdbUserConversationRecord = {
   peerId?: string
   peerName?: string

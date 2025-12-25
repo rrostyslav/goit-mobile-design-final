@@ -6,7 +6,6 @@ import {
   DrawerItemList,
   type DrawerContentComponentProps,
 } from "@react-navigation/drawer"
-import { Typography } from "@/components/common/Typography"
 import { ChatsStackNavigator } from "@/navigation/ChatsStackNavigator"
 import type { DrawerParamList } from "@/types/navigation"
 import { useTheme } from "@/design-system/theme"
@@ -16,17 +15,6 @@ import { signOut } from "firebase/auth"
 import { auth } from "@/services/firebase"
 
 const Drawer = createDrawerNavigator<DrawerParamList>()
-
-const PlaceholderScreen = ({ title, subtitle }: { title: string; subtitle: string }) => (
-  <View style={styles.placeholderContainer}>
-    <Typography name="h1" color="textPrimary">
-      {title}
-    </Typography>
-    <Typography name="body-s" color="textMuted">
-      {subtitle}
-    </Typography>
-  </View>
-)
 
 const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   const { colors } = useTheme()
@@ -69,9 +57,6 @@ export const DrawerNavigator = () => {
     >
       <Drawer.Screen name="Chats" component={ChatsStackNavigator} options={{ title: "Chats" }} />
       <Drawer.Screen name="Profile" component={ProfileScreen} options={{ title: "Profile" }} />
-      <Drawer.Screen name="Support" options={{ title: "Support" }}>
-        {() => <PlaceholderScreen title="Support" subtitle="Extra drawer section placeholder." />}
-      </Drawer.Screen>
     </Drawer.Navigator>
   )
 }
@@ -86,12 +71,5 @@ const styles = StyleSheet.create({
   },
   drawerFooter: {
     marginTop: "auto",
-  },
-  placeholderContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    rowGap: 8,
-    paddingHorizontal: 24,
   },
 })

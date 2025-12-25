@@ -1,4 +1,4 @@
-import { View, StyleSheet } from "react-native"
+import { Platform, StyleSheet, View } from "react-native"
 import {
   createDrawerNavigator,
   DrawerContentScrollView,
@@ -62,7 +62,7 @@ export const DrawerNavigator = () => {
         drawerActiveTintColor: colors.accent,
         drawerInactiveTintColor: colors.textMuted,
         drawerStyle: { backgroundColor: colors.surface },
-        swipeEnabled: true,
+        swipeEnabled: Platform.OS === "ios",
       }}
       drawerContent={(props) => <CustomDrawerContent {...props} />}
     >

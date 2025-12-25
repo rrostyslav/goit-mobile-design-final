@@ -1,5 +1,6 @@
-import { FormProvider, SubmitHandler, useForm } from "react-hook-form"
+import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { SearchField } from "@/components/form-fields/SearchField"
+import { useEffect } from "react"
 
 type SearchFormProps = {
   onSearch: (value: string) => void
@@ -15,14 +16,21 @@ export const SearchForm = ({ onSearch }: SearchFormProps) => {
       searchLine: "",
     },
   })
+  const searchLine = useWatch({ control: form.control, name: "searchLine" })
 
-  const handleSubmit: SubmitHandler<SearchFormState> = ({ searchLine }) => {
-    onSearch(searchLine)
-  }
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onSearch(searchLine ?? "")
+    }, 300)
+
+    return () => {
+      clearTimeout(timeout)
+    }
+  }, [onSearch, searchLine])
 
   return (
     <FormProvider {...form}>
-      <SearchField name="searchLine" onSubmitEditing={form.handleSubmit(handleSubmit)} />
+      <SearchField name="searchLine" />
     </FormProvider>
   )
 }

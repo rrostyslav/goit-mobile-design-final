@@ -1,9 +1,18 @@
 import { View, StyleSheet } from "react-native"
-import { createDrawerNavigator } from "@react-navigation/drawer"
+import {
+  createDrawerNavigator,
+  DrawerContentScrollView,
+  DrawerItem,
+  DrawerItemList,
+  type DrawerContentComponentProps,
+} from "@react-navigation/drawer"
 import { Typography } from "@/components/common/Typography"
 import { ChatsStackNavigator } from "@/navigation/ChatsStackNavigator"
 import type { DrawerParamList } from "@/types/navigation"
 import { useTheme } from "@/design-system/theme"
+import { useCallback } from "react"
+import { signOut } from "firebase/auth"
+import { auth } from "@/services/firebase"
 
 const Drawer = createDrawerNavigator<DrawerParamList>()
 
@@ -18,6 +27,31 @@ const PlaceholderScreen = ({ title, subtitle }: { title: string; subtitle: strin
   </View>
 )
 
+const CustomDrawerContent = (props: DrawerContentComponentProps) => {
+  const { colors } = useTheme()
+  const handleLogout = useCallback(() => {
+    signOut(auth).catch(() => undefined)
+  }, [])
+
+  return (
+    <DrawerContentScrollView {...props} contentContainerStyle={styles.drawerScroll}>
+      <View style={styles.drawerContent}>
+        <View>
+          <DrawerItemList {...props} />
+        </View>
+        <View style={styles.drawerFooter}>
+          <DrawerItem
+            label="Log out"
+            labelStyle={{ color: colors.danger }}
+            onPress={handleLogout}
+            inactiveTintColor={colors.danger}
+          />
+        </View>
+      </View>
+    </DrawerContentScrollView>
+  )
+}
+
 export const DrawerNavigator = () => {
   const { colors } = useTheme()
 
@@ -30,6 +64,7 @@ export const DrawerNavigator = () => {
         drawerStyle: { backgroundColor: colors.surface },
         swipeEnabled: true,
       }}
+      drawerContent={(props) => <CustomDrawerContent {...props} />}
     >
       <Drawer.Screen name="Chats" component={ChatsStackNavigator} options={{ title: "Chats" }} />
       <Drawer.Screen name="Support" options={{ title: "Support" }}>
@@ -40,6 +75,16 @@ export const DrawerNavigator = () => {
 }
 
 const styles = StyleSheet.create({
+  drawerScroll: {
+    flexGrow: 1,
+  },
+  drawerContent: {
+    flex: 1,
+    justifyContent: "space-between",
+  },
+  drawerFooter: {
+    marginTop: "auto",
+  },
   placeholderContainer: {
     flex: 1,
     alignItems: "center",

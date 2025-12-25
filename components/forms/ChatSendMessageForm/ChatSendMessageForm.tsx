@@ -7,7 +7,7 @@ import { useMemo } from "react"
 import { useTheme } from "@/design-system/theme"
 
 type ChatSendMessageFormProps = {
-  onSubmit: (value: string) => void
+  onSubmit: (value: string) => void | Promise<void>
 }
 
 type ChatSendMessageFormState = {
@@ -28,8 +28,19 @@ export const ChatSendMessageForm = ({ onSubmit }: ChatSendMessageFormProps) => {
     resolver: yupResolver(ChatSendMessageSchema),
   })
 
-  const handleSubmit: SubmitHandler<ChatSendMessageFormState> = ({ message }) => {
-    onSubmit(message)
+  const handleSubmit: SubmitHandler<ChatSendMessageFormState> = async ({ message }) => {
+    const trimmed = message.trim()
+
+    if (!trimmed) {
+      return
+    }
+
+    try {
+      await onSubmit(trimmed)
+      form.reset()
+    } catch {
+      // Ignore send failures for now; keep input so user can retry.
+    }
   }
 
   return (

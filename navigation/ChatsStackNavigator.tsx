@@ -22,7 +22,15 @@ const ChatsListScreenWithNavigation = () => {
 
   const handleChatPress = useCallback(
     (chat: ChatListItem) => {
-      navigation.navigate("Chat", { chatId: chat.id, username: chat.username })
+      if (!chat.participantId) {
+        return
+      }
+
+      navigation.navigate("Chat", {
+        chatId: chat.id,
+        username: chat.username,
+        participantId: chat.participantId,
+      })
     },
     [navigation]
   )

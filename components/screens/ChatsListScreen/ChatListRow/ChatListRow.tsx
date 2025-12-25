@@ -7,6 +7,7 @@ const placeholderAvatar = require("../../../../assets/user-image-placeholder.png
 
 export type ChatListRowData = {
   id: string
+  participantId?: string
   username: string
   userImageUrl?: string
   lastMessage: string
@@ -18,7 +19,7 @@ export type ChatListRowProps = ChatListRowData & {
 }
 
 export const ChatListRow = memo(
-  ({ id, username, userImageUrl, lastMessage, unreadCount = 0, onPress }: ChatListRowProps) => {
+  ({ id, participantId, username, userImageUrl, lastMessage, unreadCount = 0, onPress }: ChatListRowProps) => {
     const { colors } = useTheme()
     const styles = useMemo(() => createStyles(colors), [colors])
     const avatarSource = useMemo(
@@ -26,8 +27,8 @@ export const ChatListRow = memo(
       [userImageUrl]
     )
     const chatPayload = useMemo(
-      () => ({ id, username, userImageUrl, lastMessage, unreadCount }),
-      [id, username, userImageUrl, lastMessage, unreadCount]
+      () => ({ id, participantId, username, userImageUrl, lastMessage, unreadCount }),
+      [id, participantId, username, userImageUrl, lastMessage, unreadCount]
     )
     const unreadLabel = useMemo(() => (unreadCount ? String(unreadCount) : ""), [unreadCount])
     const handlePress = useCallback(() => {

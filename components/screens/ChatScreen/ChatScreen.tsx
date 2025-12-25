@@ -5,13 +5,20 @@ import { Typography } from "@/components/common/Typography"
 import type { ChatsStackParamList } from "@/types/navigation"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import { useChatLayout, useChatScreenState } from "./hooks"
-import { useMemo } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTheme } from "@/design-system/theme"
+import { auth } from "@/services/firebase"
+import { getConversationPeerId, sendMessage } from "@/services/chat"
 
 type ChatScreenProps = Partial<NativeStackScreenProps<ChatsStackParamList, "Chat">>
 
 export const ChatScreen = ({ route }: ChatScreenProps) => {
   const chatId = route?.params?.chatId
+  const routeParticipantId = route?.params?.participantId
+  const participantName = route?.params?.username ?? "User"
+  const [participantId, setParticipantId] = useState<string | null>(routeParticipantId ?? null)
+  const currentUser = auth.currentUser
+  const currentUserId = currentUser?.uid
   const {
     bubbleMaxWidth,
     horizontalPadding,
@@ -24,6 +31,51 @@ export const ChatScreen = ({ route }: ChatScreenProps) => {
     useChatScreenState(chatId)
   const { colors } = useTheme()
   const styles = useMemo(() => createStyles(colors), [colors])
+
+  useEffect(() => {
+    if (routeParticipantId) {
+      setParticipantId(routeParticipantId)
+      return
+    }
+
+    if (!chatId || !currentUserId) {
+      return
+    }
+
+    getConversationPeerId(currentUserId, chatId)
+      .then((peerId) => {
+        if (peerId) {
+          setParticipantId(peerId)
+        }
+      })
+      .catch(() => undefined)
+  }, [chatId, currentUserId, routeParticipantId])
+
+  const handleSendMessage = useCallback(
+    async (value: string) => {
+      if (!chatId || !participantId || !currentUser) {
+        return
+      }
+
+      const senderName = currentUser.displayName ?? currentUser.email ?? "Me"
+
+      await sendMessage({
+        conversationId: chatId,
+        sender: {
+          uid: currentUser.uid,
+          displayName: senderName,
+          photoURL: currentUser.photoURL ?? null,
+        },
+        receiver: {
+          uid: participantId,
+          displayName: participantName,
+          photoURL: null,
+        },
+        text: value,
+      })
+    },
+    [chatId, currentUser, participantId, participantName]
+  )
 
   return (
     <KeyboardAvoidingView
@@ -60,11 +112,7 @@ export const ChatScreen = ({ route }: ChatScreenProps) => {
         <MessagesList bubbleMaxWidth={bubbleMaxWidth} horizontalPadding={horizontalPadding} messages={messages} />
       )}
       <View style={[styles.formContainer, { paddingBottom: formBottomPadding }]}>
-        <ChatSendMessageForm
-          onSubmit={(value) => {
-            console.log(value)
-          }}
-        />
+        <ChatSendMessageForm onSubmit={handleSendMessage} />
       </View>
     </KeyboardAvoidingView>
   )

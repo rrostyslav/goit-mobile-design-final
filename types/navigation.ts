@@ -11,5 +11,5 @@ export type DrawerParamList = {
 
 export type ChatsStackParamList = {
   ChatsList: undefined
-  Chat: { chatId: string; username: string } | undefined
+  Chat: { chatId: string; username: string; participantId: string } | undefined
 }

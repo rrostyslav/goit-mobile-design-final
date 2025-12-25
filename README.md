@@ -1,36 +1,41 @@
-# GoIT Mobile Design 11
+# GoIT Final project - Chat Application
 
-## Homework 9
+A React Native chat app with authentication, real-time messaging, and profile editing.
 
-- Designed a dark theme with a theme switcher using React context.
-- Refactored API requests to Redux Toolkit.
+## Firebase setup
 
-## Docs
+1) Create a Firebase project.
+2) Enable Authentication: Email/Password.
+3) Create Firestore (Native mode) and apply rules from `firestore.rules`.
+4) Create Realtime Database and apply rules from `database.rules.json`.
 
-- Dependencies notes: [`DEPENDENCIES.md`](DEPENDENCIES.md).
+Note: Firebase Storage is not required. Profile photos are saved as data URLs in Firestore.
 
-## Scripts
+## Environment variables
+
+Update `.env` with your Firebase config:
+
+- `EXPO_PUBLIC_FIREBASE_API_KEY`
+- `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `EXPO_PUBLIC_FIREBASE_PROJECT_ID`
+- `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `EXPO_PUBLIC_FIREBASE_APP_ID`
+- `EXPO_PUBLIC_FIREBASE_DATABASE_URL`
+
+You can find these values in Firebase Console → Project settings → General → Your apps (Web).
+
+Optional:
+- `EXPO_PUBLIC_API_BASE_URL` (only needed for mock API data if used).
+
+## Run the app
 
 ```sh
-npm run storybook
-npm run ios
+npm install
 npm run android
+# or
+npm run ios
 ```
-
-## Navigation Structure
-
-- Stack Navigation:
-  - RootStack: Login -> AppDrawer.
-  - ChatsStack: ChatsList -> Chat (chat screen).
-- Drawer Navigation:
-  - Drawer: Chats (ChatsStack), Support (placeholder).
-
-## Screen Relations
-- Login -> AppDrawer (after pressing Login).
-- ChatsList -> Chat (open a specific chat).
-
-## Screen Params
-- Chat: { chatId, username } to render the header and chat data.
 
 ## Screenshots
 

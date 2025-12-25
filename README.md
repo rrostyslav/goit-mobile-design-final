@@ -25,9 +25,6 @@ Update `.env` with your Firebase config:
 
 You can find these values in Firebase Console → Project settings → General → Your apps (Web).
 
-Optional:
-- `EXPO_PUBLIC_API_BASE_URL` (only needed for mock API data if used).
-
 ## Run the app
 
 ```sh

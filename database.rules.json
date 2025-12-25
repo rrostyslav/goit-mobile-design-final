@@ -1,0 +1,87 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "conversations": {
+      "$conversationId": {
+        ".read": "auth != null && (data.child('participants/' + auth.uid).val() === true || root.child('userConversations/' + auth.uid + '/' + $conversationId).exists())",
+        ".write": "auth != null && (data.child('participants/' + auth.uid).val() === true || newData.child('participants/' + auth.uid).val() === true)",
+        "participants": {
+          "$uid": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() || newData.child('.sv').val() == 'timestamp'"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() || newData.child('.sv').val() == 'timestamp'"
+        },
+        "lastMessageText": {
+          ".validate": "newData.isString() || !newData.exists()"
+        },
+        "lastMessageSenderId": {
+          ".validate": "newData.isString() || !newData.exists()"
+        },
+        "lastMessageSenderName": {
+          ".validate": "newData.isString() || !newData.exists()"
+        }
+      }
+    },
+    "userConversations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "$conversationId": {
+          ".write": "auth != null && (auth.uid == $uid || newData.child('peerId').val() == auth.uid)",
+          "peerId": {
+            ".validate": "newData.isString()"
+          },
+          "peerName": {
+            ".validate": "newData.isString()"
+          },
+          "peerAvatarUrl": {
+            ".validate": "newData.isString() || newData.val() == null"
+          },
+          "lastMessageText": {
+            ".validate": "newData.isString() || newData.val() == null"
+          },
+          "lastMessageSenderId": {
+            ".validate": "newData.isString() || newData.val() == null"
+          },
+          "lastMessageSenderName": {
+            ".validate": "newData.isString() || newData.val() == null"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() || newData.child('.sv').val() == 'timestamp' || newData.val() == null"
+          },
+          "unreadCount": {
+            ".validate": "newData.isNumber() || newData.val() == null"
+          },
+          "lastReadAt": {
+            ".validate": "newData.isNumber() || newData.child('.sv').val() == 'timestamp' || newData.val() == null"
+          }
+        }
+      }
+    },
+    "messages": {
+      "$conversationId": {
+        ".read": "auth != null && (root.child('conversations/' + $conversationId + '/participants/' + auth.uid).val() === true || root.child('userConversations/' + auth.uid + '/' + $conversationId).exists())",
+        "$messageId": {
+          ".write": "auth != null && newData.child('senderId').val() === auth.uid",
+          "senderId": {
+            ".validate": "newData.isString()"
+          },
+          "senderName": {
+            ".validate": "newData.isString()"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() || newData.child('.sv').val() == 'timestamp'"
+          }
+        }
+      }
+    }
+  }
+}
